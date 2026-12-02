@@ -45,6 +45,8 @@
 
 > 宣传片 34 秒 · 配音由 Breeze TTS 生成
 
+[▶ 若上方播放器没有画面，点这里直接观看（34 秒）](https://github.com/chenxy1021/xuanji/releases/download/asset-tmp-xuanji-demo/xuanji-demo.mp4)
+
 ## ✨ 界面预览
 
 ### 🌓 双主题星盘工作台：玄夜星金（默认） & 鎏金宣纸（浅色）
