@@ -39,6 +39,10 @@
 
 ---
 
+## 🎬 Product Demo
+
+https://github.com/user-attachments/assets/d353dc2e-e61e-4dba-a065-20540f2dc17a
+
 ## ✨ UI Showcase
 
 ### 🌓 Dual-Theme Astrolabe Workbench: Obsidian Gold (Default) & Gilded Ivory (Light)

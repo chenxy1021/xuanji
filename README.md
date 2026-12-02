@@ -39,6 +39,10 @@
 
 ---
 
+## 🎬 产品演示
+
+https://github.com/user-attachments/assets/d353dc2e-e61e-4dba-a065-20540f2dc17a
+
 ## ✨ 界面预览
 
 ### 🌓 双主题星盘工作台：玄夜星金（默认） & 鎏金宣纸（浅色）
