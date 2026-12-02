@@ -39,6 +39,10 @@
 
 ---
 
+## 🎬 产品演示
+
+https://github.com/chenxy1021/xuanji/blob/agent/codex/dbad456ea646/docs/media/xuanji-promo.mp4
+
 ## ✨ 界面预览
 
 ### 🌓 双主题星盘工作台：玄夜星金（默认） & 鎏金宣纸（浅色）

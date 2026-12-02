@@ -39,6 +39,10 @@
 
 ---
 
+## 🎬 Product Demo
+
+https://github.com/chenxy1021/xuanji/blob/agent/codex/dbad456ea646/docs/media/xuanji-promo.mp4
+
 ## ✨ UI Showcase
 
 ### 🌓 Dual-Theme Astrolabe Workbench: Obsidian Gold (Default) & Gilded Ivory (Light)
