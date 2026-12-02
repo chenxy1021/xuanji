@@ -41,7 +41,7 @@
 
 ## 🎬 产品演示
 
-https://github.com/chenxy1021/xuanji/releases/download/promo-tmp/xuanji-promo-720p.mp4
+https://github.com/chenxy1021/xuanji/releases/download/promo-tmp/xuanji-promo-720p.mp4?raw=true
 
 ![玄机 · Xuanji 宣传片封面](https://github.com/user-attachments/assets/28901ed8-eba5-47aa-9355-9d52d2b23995)
 
