@@ -41,7 +41,9 @@
 
 ## 🎬 产品演示
 
-<video src="https://github.com/user-attachments/assets/1bec50fd-123b-488b-9a13-6526ee0a2d4f" controls width="100%"></video>
+<video src="https://github.com/user-attachments/assets/1bec50fd-123b-488b-9a13-6526ee0a2d4f" controls width="100%"></video>></video>
+
+> 宣传片 34 秒 · 配音由 Breeze TTS 生成
 
 ## ✨ 界面预览
 
