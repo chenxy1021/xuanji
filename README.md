@@ -41,11 +41,10 @@
 
 ## 🎬 产品演示
 
-<video src="https://github.com/user-attachments/assets/1bec50fd-123b-488b-9a13-6526ee0a2d4f" controls width="100%"></video>
+<video src="https://github.com/user-attachments/assets/626018c1-bd1a-46f3-bff5-e166b2680c09" controls width="100%"></video>
 
 > 宣传片 34 秒 · 配音由 Breeze TTS 生成
 
-[▶ 若上方播放器没有画面，点这里直接观看（34 秒）](https://github.com/chenxy1021/xuanji/releases/download/asset-tmp-xuanji-demo/xuanji-demo.mp4)
 
 ## ✨ 界面预览
 

@@ -41,11 +41,10 @@
 
 ## 🎬 Product Demo
 
-<video src="https://github.com/user-attachments/assets/1bec50fd-123b-488b-9a13-6526ee0a2d4f" controls width="100%"></video>
+<video src="https://github.com/user-attachments/assets/626018c1-bd1a-46f3-bff5-e166b2680c09" controls width="100%"></video>
 
 > 34s narrated intro (voiceover generated with Breeze TTS)
 
-[▶ Player not showing? Watch the 34s demo directly](https://github.com/chenxy1021/xuanji/releases/download/asset-tmp-xuanji-demo/xuanji-demo.mp4)
 
 ## ✨ UI Showcase
 
