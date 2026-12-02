@@ -41,7 +41,7 @@
 
 ## 🎬 产品演示
 
-<video src="https://github.com/user-attachments/assets/f6223927-cc17-4872-978f-def43793e804" controls width="100%"></video>
+https://github.com/user-attachments/assets/f6223927-cc17-4872-978f-def43793e804
 
 ![玄机 · Xuanji 宣传片封面](https://github.com/user-attachments/assets/28901ed8-eba5-47aa-9355-9d52d2b23995)
 
