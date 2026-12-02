@@ -41,7 +41,9 @@
 
 ## 🎬 Product Demo
 
-<video src="https://raw.githubusercontent.com/chenxy1021/xuanji/main/docs/media/xuanji-demo.mp4" controls preload="metadata" width="100%"></video>
+[![玄机 · Xuanji 宣传片](https://github.com/chenxy1021/xuanji/blob/main/docs/media/xuanji-demo.mp4?raw=true)](https://github.com/chenxy1021/xuanji/blob/main/docs/media/xuanji-demo.mp4)
+
+<a href="https://github.com/chenxy1021/xuanji/blob/main/docs/media/xuanji-demo.mp4" target="_blank"><img src="https://github.com/chenxy1021/xuanji/blob/main/docs/media/xuanji-demo.mp4?raw=true" width="100%"></a>
 
 ## ✨ UI Showcase
 
