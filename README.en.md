@@ -41,7 +41,7 @@
 
 ## 🎬 Product Demo
 
-<video src="https://github.com/user-attachments/assets/626018c1-bd1a-46f3-bff5-e166b2680c09" controls width="100%"></video>
+<video src="https://github.com/user-attachments/assets/626018c1-bd1a-46f3-bff5-e166b2680c09" controls preload="metadata" poster="docs/media/xuanji-demo-cover.jpg" width="100%"></video>
 
 > 34s narrated intro (voiceover generated with Breeze TTS)
 
