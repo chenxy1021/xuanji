@@ -43,7 +43,7 @@
 
 <video src="https://github.com/user-attachments/assets/626018c1-bd1a-46f3-bff5-e166b2680c09" controls width="100%"></video>
 
-[![Xuanji demo, click to play](https://github.com/user-attachments/assets/28901ed8-eba5-47aa-9355-9d52d2b23995)](https://github.com/user-attachments/assets/626018c1-bd1a-46f3-bff5-e166b2680c09)
+![Xuanji demo cover](https://github.com/user-attachments/assets/28901ed8-eba5-47aa-9355-9d52d2b23995)
 
 > 34s narrated intro (voiceover generated with Breeze TTS)
 
