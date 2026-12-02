@@ -41,7 +41,7 @@
 
 ## 🎬 Product Demo
 
-<video src="https://github.com/user-attachments/assets/738600ad-c860-4791-9823-6fc33a8c2457" controls width="100%"></video>
+<video src="https://github.com/user-attachments/assets/f6223927-cc17-4872-978f-def43793e804" controls width="100%"></video>
 
 ![Xuanji demo cover](https://github.com/user-attachments/assets/28901ed8-eba5-47aa-9355-9d52d2b23995)
 
