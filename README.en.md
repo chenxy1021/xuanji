@@ -41,7 +41,7 @@
 
 ## 🎬 Product Demo
 
-https://github.com/chenxy1021/xuanji/blob/agent/codex/dbad456ea646/docs/media/xuanji-promo.mp4
+https://github.com/user-attachments/assets/d353dc2e-e61e-4dba-a065-20540f2dc17a
 
 ## ✨ UI Showcase
 
