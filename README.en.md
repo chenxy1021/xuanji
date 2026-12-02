@@ -41,7 +41,7 @@
 
 ## 🎬 Product Demo
 
-https://github.com/user-attachments/assets/d353dc2e-e61e-4dba-a065-20540f2dc17a
+https://github.com/chenxy1021/xuanji/releases/download/asset-tmp-xuanji-demo/xuanji-demo.mp4
 
 ## ✨ UI Showcase
 
