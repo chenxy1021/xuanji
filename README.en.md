@@ -41,7 +41,7 @@
 
 ## 🎬 Product Demo
 
-<video src="https://github.com/user-attachments/assets/1bec50fd-123b-488b-9a13-6526ee0a2d4f" controls width="100%"></video>></video>
+<video src="https://github.com/user-attachments/assets/1bec50fd-123b-488b-9a13-6526ee0a2d4f" controls width="100%"></video>
 
 > 34s narrated intro (voiceover generated with Breeze TTS)
 
