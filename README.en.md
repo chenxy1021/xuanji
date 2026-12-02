@@ -45,6 +45,8 @@
 
 > 34s narrated intro (voiceover generated with Breeze TTS)
 
+[▶ Player not showing? Watch the 34s demo directly](https://github.com/chenxy1021/xuanji/releases/download/asset-tmp-xuanji-demo/xuanji-demo.mp4)
+
 ## ✨ UI Showcase
 
 ### 🌓 Dual-Theme Astrolabe Workbench: Obsidian Gold (Default) & Gilded Ivory (Light)
