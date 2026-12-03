@@ -45,11 +45,29 @@ export const systemNameById = (id: string) =>
 // 只放设计文档/任务里明确写过的方法要点；没有资料的体系不显示方法说明
 const METHOD_ZH: Record<string, string[]> = {
   bazi: ['以节气定月柱，非农历月份', '真太阳时按经度与均时差校正', '子时换日采用晚子时归次日'],
+  ziwei: ['以真太阳时定出生时辰，起命身十二宫', '空宫无主星时借对宫主星参看，力度打折', '结合生年四化与当前大限流年看起伏'],
+  astrology: ['使用热带黄道与普拉西度分宫制', '结合太阳、月亮、上升与紧相位看核心议题', '未提供准确出生时间时，上升点与宫位不作判断'],
   qimen: ['以出生时刻起局，看年命、日干、时干三宫的一生格局'],
+  bazi_hepan: ['比对双方日柱、夫妻宫与五行互补', '合盘分数仅作横向比较，不作关系好坏定论'],
+  ziwei_hepan: ['比对双方命宫、夫妻宫星曜与四化呼应', '重在看相处节奏与张力点，而非单一分数'],
+  liuyao: ['一念一事一卦，同一件事不宜短期反复重摇', '以世应、动爻与日月生克为核心依据'],
+  meihua: ['以体卦代表己身、用卦代表所问之事', '通过本卦、互卦、变卦看事态起承转合'],
+  tarot: ['抽牌反映当下处境与内在投射，不承诺预测准确率', '同一随机种子可复现完全相同的牌阵'],
+  kongming: ['以三个汉字的康熙笔画数推算 384 签之一', '一次只问一件事，签文作灵感参考'],
+  mbti: ['基于 32 题四维倾向统计，属于通俗性格分类而非心理诊断'],
 }
 const METHOD_EN: Record<string, string[]> = {
   bazi: ['Month pillar is set by solar terms, not lunar months', 'True solar time corrects for longitude and the equation of time', 'The hour branch rolls over at late Zi hour'],
+  ziwei: ['Birth hour (true solar time) determines the 12 palaces', 'Empty palaces borrow opposite-palace major stars at reduced strength', 'Combines natal Four Transformations with current decade & annual cycles'],
+  astrology: ['Uses Tropical Zodiac and Placidus house system', 'Reads Sun, Moon, Ascendant and tightest planetary aspects', 'Rising sign and houses are omitted if birth time is unknown'],
   qimen: ['Cast from the birth moment; read the year, day-stem and hour-stem palaces across a life'],
+  bazi_hepan: ['Compares Day Masters, Spouse Palaces, and Five Elements balance', 'Reference score is for comparison only, not a relationship verdict'],
+  ziwei_hepan: ['Compares Life & Spouse palace stars and cross-chart transformations', 'Focuses on interaction dynamics and friction points'],
+  liuyao: ['One cast per question; avoid recasting the same question repeatedly', 'Judges by Self/Other lines, moving lines, and month/day branch support'],
+  meihua: ['Body trigram represents you; Use trigram represents the matter', 'Traces beginning, middle, and outcome across primary, nuclear, and changed hexagrams'],
+  tarot: ['Reflects your current situation and perspective rather than fixed fate', 'Same random seed reproduces the exact same card spread'],
+  kongming: ['Maps three Chinese characters by Kangxi stroke count to one of 384 slips', 'Ask one focused question per cast'],
+  mbti: ['Scored across 32 items on 4 dimensions; a self-reflection framework, not a clinical diagnosis'],
 }
 export const systemMethod = (id: string) => (isEn() ? METHOD_EN[id] : METHOD_ZH[id]) ?? []
 

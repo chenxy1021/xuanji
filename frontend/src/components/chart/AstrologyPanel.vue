@@ -1,10 +1,43 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { AstrologyChart } from '@/api/chartKinds'
+import { isEn } from '@/i18n/terms'
 
 const props = defineProps<{ chart: AstrologyChart }>()
 
 const SIGNS = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手', '摩羯', '水瓶', '双鱼']
+const SIGN_EN: Record<string, string> = {
+  白羊: 'Aries', 金牛: 'Taurus', 双子: 'Gemini', 巨蟹: 'Cancer',
+  狮子: 'Leo', 处女: 'Virgo', 天秤: 'Libra', 天蝎: 'Scorpio',
+  射手: 'Sagittarius', 摩羯: 'Capricorn', 水瓶: 'Aquarius', 双鱼: 'Pisces',
+}
+const SIGN_GLYPH: Record<string, string> = {
+  白羊: '♈', 金牛: '♉', 双子: '♊', 巨蟹: '♋',
+  狮子: '♌', 处女: '♍', 天秤: '♎', 天蝎: '♏',
+  射手: '♐', 摩羯: '♑', 水瓶: '♒', 双鱼: '♓',
+}
+const PLANET_EN: Record<string, string> = {
+  太阳: 'Sun', 月亮: 'Moon', 水星: 'Mercury', 金星: 'Venus', 火星: 'Mars',
+  木星: 'Jupiter', 土星: 'Saturn', 天王星: 'Uranus', 海王星: 'Neptune', 冥王星: 'Pluto',
+}
+const PLANET_ABBR_EN: Record<string, string> = {
+  太阳: 'Su', 月亮: 'Mo', 水星: 'Me', 金星: 'Ve', 火星: 'Ma',
+  木星: 'Ju', 土星: 'Sa', 天王星: 'Ur', 海王星: 'Ne', 冥王星: 'Pl',
+}
+const ASPECT_EN: Record<string, string> = {
+  合相: 'Conjunction', 三分相: 'Trine', 六分相: 'Sextile', 四分相: 'Square', 对冲: 'Opposition',
+}
+const ELEMENT_EN: Record<string, string> = { 火: 'Fire', 土: 'Earth', 风: 'Air', 水: 'Water' }
+const MODE_EN: Record<string, string> = { 基本: 'Cardinal', 固定: 'Fixed', 变动: 'Mutable' }
+const ZODIAC_EN: Record<string, string> = { 热带黄道: 'Tropical Zodiac', 恒星黄道: 'Sidereal Zodiac' }
+const HOUSE_EN: Record<string, string> = { 普拉西度: 'Placidus', 等宫制: 'Equal House', 整宫制: 'Whole Sign' }
+
+const trSign = (s?: string) => (s && isEn() ? SIGN_EN[s] ?? s : s ?? '—')
+const trPlanet = (p: string) => (isEn() ? PLANET_EN[p] ?? p : p)
+const trAspect = (a: string) => (isEn() ? ASPECT_EN[a] ?? a : a)
+const trElement = (e?: string) => (e && isEn() ? ELEMENT_EN[e] ?? e : e ?? '')
+const trMode = (m?: string) => (m && isEn() ? MODE_EN[m] ?? m : m ?? '')
+
 const SIGN_ELEMENT: Record<string, string> = {
   白羊: '火', 金牛: '土', 双子: '风', 巨蟹: '水',
   狮子: '火', 处女: '土', 天秤: '风', 天蝎: '水',
@@ -58,7 +91,7 @@ const signTicks = computed(() =>
     const a = pointAt(i * 30, R_OUTER)
     const b = pointAt(i * 30, R_INNER)
     const c = pointAt(i * 30 + 15, (R_OUTER + R_INNER) / 2)
-    return [{ sign, element: SIGN_ELEMENT[sign], line: [a, b], label: c }]
+    return [{ sign, display: isEn() ? SIGN_GLYPH[sign] ?? sign : sign, element: SIGN_ELEMENT[sign], line: [a, b], label: c }]
   }),
 )
 
@@ -92,7 +125,7 @@ const wheelPlanets = computed<WheelPlanet[]>(() => {
     const label = pointAt(lon, r + 9)
     return {
       name: p.name,
-      abbr: ABBR[p.name] ?? p.name,
+      abbr: isEn() ? (PLANET_ABBR_EN[p.name] ?? p.name) : (ABBR[p.name] ?? p.name),
       sign: p.sign,
       lon,
       x: at.x,
@@ -147,14 +180,24 @@ const mcMark = computed(() => {
 
 const bigThree = computed(() => {
   const items = [
-    { label: '太阳', sign: props.chart.sun?.sign, degree: props.chart.sun?.degree_in_sign, note: [props.chart.sun?.element, props.chart.sun?.mode].filter(Boolean).join(' · ') },
-    { label: '月亮', sign: props.chart.moon?.sign, degree: props.chart.moon?.degree_in_sign, note: [props.chart.moon?.element, props.chart.moon?.mode].filter(Boolean).join(' · ') },
+    {
+      label: isEn() ? 'Sun' : '太阳',
+      sign: props.chart.sun?.sign,
+      degree: props.chart.sun?.degree_in_sign,
+      note: [trElement(props.chart.sun?.element), trMode(props.chart.sun?.mode)].filter(Boolean).join(' · '),
+    },
+    {
+      label: isEn() ? 'Moon' : '月亮',
+      sign: props.chart.moon?.sign,
+      degree: props.chart.moon?.degree_in_sign,
+      note: [trElement(props.chart.moon?.element), trMode(props.chart.moon?.mode)].filter(Boolean).join(' · '),
+    },
   ]
   if (props.chart.rising) {
-    items.push({ label: '上升', sign: props.chart.rising.sign, degree: props.chart.rising.degree_in_sign, note: '命宫起点' })
+    items.push({ label: isEn() ? 'Rising (ASC)' : '上升', sign: props.chart.rising.sign, degree: props.chart.rising.degree_in_sign, note: isEn() ? '1st house cusp' : '命宫起点' })
   }
   if (props.chart.mc) {
-    items.push({ label: '天顶', sign: props.chart.mc.sign, degree: props.chart.mc.degree_in_sign, note: '事业方向' })
+    items.push({ label: isEn() ? 'Midheaven (MC)' : '天顶', sign: props.chart.mc.sign, degree: props.chart.mc.degree_in_sign, note: isEn() ? 'Career & vocation' : '事业方向' })
   }
   return items
 })
@@ -164,6 +207,7 @@ const elements = computed(() => {
   const total = Object.values(balance).reduce((sum, n) => sum + (n || 0), 0) || 1
   return ['火', '土', '风', '水'].map((key) => ({
     key,
+    label: trElement(key),
     count: balance[key] ?? 0,
     pct: Math.round(((balance[key] ?? 0) / total) * 100),
   }))
@@ -173,6 +217,7 @@ const modes = computed(() => {
   const total = Object.values(balance).reduce((sum, n) => sum + (n || 0), 0) || 1
   return ['基本', '固定', '变动'].map((key) => ({
     key,
+    label: trMode(key),
     count: balance[key] ?? 0,
     pct: Math.round(((balance[key] ?? 0) / total) * 100),
   }))
@@ -196,16 +241,18 @@ function signClass(sign?: string) {
   >
     <section class="border-t border-line-strong pt-3">
       <div class="flex items-baseline justify-between gap-2">
-        <p class="font-serif text-[20px]">{{ chart.rising ? `${chart.rising.sign}上升` : '本命盘' }}</p>
-        <span class="chip shrink-0">{{ chart.zodiac }}</span>
+        <p class="font-serif text-[20px]">
+          {{ chart.rising ? (isEn() ? `${trSign(chart.rising.sign)} Rising` : `${chart.rising.sign}上升`) : (isEn() ? 'Natal Chart' : '本命盘') }}
+        </p>
+        <span class="chip shrink-0">{{ isEn() ? (ZODIAC_EN[chart.zodiac] ?? chart.zodiac) : chart.zodiac }}</span>
       </div>
       <p class="mt-2 text-[13px] leading-[1.6] text-muted">
-        {{ chart.local_time }} 出生<template v-if="chart.place"><span class="mx-1">·</span>{{ chart.place }}</template>
+        {{ chart.local_time }} {{ isEn() ? 'Local' : '出生' }}<template v-if="chart.place"><span class="mx-1">·</span>{{ chart.place }}</template>
         <br />
-        UTC {{ chart.utc_time }}<span class="mx-1">·</span>{{ chart.house_system }}分宫制
+        UTC {{ chart.utc_time }}<span class="mx-1">·</span>{{ isEn() ? `${HOUSE_EN[chart.house_system] ?? chart.house_system} Houses` : `${chart.house_system}分宫制` }}
       </p>
       <p v-if="!hasAngles" class="mt-1.5 text-[13px] leading-[1.6] text-warning">
-        本次未算出上升与宫位（缺出生地/时刻，或出生地纬度过高），行星落座与相位仍可参考。
+        {{ isEn() ? 'Ascendant and houses were not calculated (missing birth time/place or extreme latitude). Planet signs and aspects still apply.' : '本次未算出上升与宫位（缺出生地/时刻，或出生地纬度过高），行星落座与相位仍可参考。' }}
       </p>
     </section>
 
@@ -217,7 +264,7 @@ function signClass(sign?: string) {
       >
         <p class="text-[13px] text-muted">{{ item.label }}</p>
         <p class="mt-0.5 font-serif text-[19px] leading-tight" :class="signClass(item.sign)">
-          {{ item.sign || '—' }}
+          {{ trSign(item.sign) }}
           <span class="tabular text-[13px] text-muted">{{ fmtDegree(item.degree) }}</span>
         </p>
         <p v-if="item.note" class="mt-1 text-[12px] text-muted">{{ item.note }}</p>
@@ -225,7 +272,7 @@ function signClass(sign?: string) {
     </section>
 
     <section class="border-t border-line pt-3">
-      <svg viewBox="0 0 320 320" class="mx-auto block w-full max-w-[320px]" role="img" aria-label="本命盘示意图">
+      <svg viewBox="0 0 320 320" class="mx-auto block w-full max-w-[320px]" role="img" :aria-label="isEn() ? 'Natal chart wheel' : '本命盘示意图'">
         <circle :cx="CX" :cy="CY" :r="R_OUTER" fill="none" :style="{ stroke: 'var(--color-border-strong)' }" stroke-width="1" />
         <circle :cx="CX" :cy="CY" :r="R_INNER" fill="none" :style="{ stroke: 'var(--color-border)' }" stroke-width="1" />
 
@@ -249,7 +296,7 @@ function signClass(sign?: string) {
           font-size="8.5"
           :style="{ fill: ELEMENT_FILL[tick.element] }"
         >
-          {{ tick.sign }}
+          {{ tick.display }}
         </text>
 
         <line
@@ -303,7 +350,7 @@ function signClass(sign?: string) {
             :y="p.labelY"
             text-anchor="middle"
             dominant-baseline="middle"
-            font-size="9"
+            font-size="8.5"
             :style="{ fill: 'var(--color-text)' }"
           >
             {{ p.abbr }}<tspan v-if="p.retrograde" font-size="5.5" :style="{ fill: 'var(--color-text-muted)' }">R</tspan>
@@ -311,16 +358,20 @@ function signClass(sign?: string) {
         </g>
       </svg>
       <div class="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[12px] text-muted">
-        <span>· 日 月 水 金 火 木 土 天 海 冥</span>
-        <span v-if="hasAngles" class="text-accent">— 上升</span>
-        <span v-if="chart.mc" class="text-ink-2">-- 天顶</span>
-        <span v-if="!hasAngles">未定上升，盘面以白羊 0° 起排</span>
+        <span>{{ isEn() ? '· Su Mo Me Ve Ma Ju Sa Ur Ne Pl' : '· 日 月 水 金 火 木 土 天 海 冥' }}</span>
+        <span v-if="hasAngles" class="text-accent">{{ isEn() ? '— ASC' : '— 上升' }}</span>
+        <span v-if="chart.mc" class="text-ink-2">{{ isEn() ? '-- MC' : '-- 天顶' }}</span>
+        <span v-if="!hasAngles">{{ isEn() ? 'No ASC; wheel starts at 0° Aries' : '未定上升，盘面以白羊 0° 起排' }}</span>
       </div>
     </section>
 
     <section class="overflow-hidden border-t border-line-strong">
       <div class="grid grid-cols-[1.1fr_1fr_1fr_0.6fr_0.5fr] gap-2 border-b border-line px-1 py-2 text-[12px] text-muted">
-        <span>行星</span><span>星座</span><span class="text-right">度数</span><span class="text-center">宫位</span><span class="text-right">逆行</span>
+        <span>{{ isEn() ? 'Planet' : '行星' }}</span>
+        <span>{{ isEn() ? 'Sign' : '星座' }}</span>
+        <span class="text-right">{{ isEn() ? 'Deg' : '度数' }}</span>
+        <span class="text-center">{{ isEn() ? 'House' : '宫位' }}</span>
+        <span class="text-right">{{ isEn() ? 'Rx' : '逆行' }}</span>
       </div>
       <div
         v-for="p in chart.planets"
@@ -331,16 +382,16 @@ function signClass(sign?: string) {
         :data-house="p.house ?? ''"
         :data-retrograde="p.retrograde ? 'true' : 'false'"
       >
-        <span>{{ p.name }}</span>
-        <span :class="signClass(p.sign)">{{ p.sign }}</span>
+        <span>{{ trPlanet(p.name) }}</span>
+        <span :class="signClass(p.sign)">{{ trSign(p.sign) }}</span>
         <span class="tabular text-right text-ink-2">{{ fmtDegree(p.degree_in_sign) }}</span>
         <span class="tabular text-center text-ink-2">{{ p.house ?? '—' }}</span>
-        <span class="text-right" :class="p.retrograde ? 'text-accent' : 'text-muted'">{{ p.retrograde ? '是' : '—' }}</span>
+        <span class="text-right" :class="p.retrograde ? 'text-accent' : 'text-muted'">{{ p.retrograde ? (isEn() ? 'Rx' : '是') : '—' }}</span>
       </div>
     </section>
 
     <section v-if="chart.aspects.length" class="border-t border-line-strong pt-3">
-      <p class="mb-1.5 text-[13px] text-muted">主要相位（容许度 ≤ 3°）</p>
+      <p class="mb-1.5 text-[13px] text-muted">{{ isEn() ? 'Major Aspects (Orb ≤ 3°)' : '主要相位（容许度 ≤ 3°）' }}</p>
       <ul class="space-y-1">
         <li
           v-for="a in chart.aspects.filter((x) => (x.orb ?? 9) <= 3).slice(0, 12)"
@@ -348,19 +399,21 @@ function signClass(sign?: string) {
           class="flex items-baseline justify-between gap-2 text-[12px]"
         >
           <span class="min-w-0">
-            {{ a.a }}<span class="mx-1 text-muted">{{ a.type }}</span>{{ a.b }}
+            {{ trPlanet(a.a) }}<span class="mx-1 text-muted">{{ trAspect(a.type) }}</span>{{ trPlanet(a.b) }}
           </span>
           <span class="tabular shrink-0 text-[13px] text-muted">{{ Number(a.orb.toFixed(2)) }}°</span>
         </li>
       </ul>
-      <p v-if="chart.aspects.every((x) => (x.orb ?? 9) > 3)" class="text-[12px] text-muted">暂无紧密相位，放宽容许度可看到更多组合。</p>
+      <p v-if="chart.aspects.every((x) => (x.orb ?? 9) > 3)" class="text-[12px] text-muted">
+        {{ isEn() ? 'No tight aspects within 3° orb.' : '暂无紧密相位，放宽容许度可看到更多组合。' }}
+      </p>
     </section>
 
     <section class="border-t border-line-strong pt-3">
-      <p class="mb-2 text-[13px] text-muted">元素平衡（日月与内行星）</p>
+      <p class="mb-2 text-[13px] text-muted">{{ isEn() ? 'Element Balance (Luminaries & Inner Planets)' : '元素平衡（日月与内行星）' }}</p>
       <div class="space-y-1.5">
         <div v-for="e in elements" :key="e.key" class="flex items-center gap-2 text-[13px]">
-          <span class="w-3 shrink-0" :class="ELEMENT_CLASS[e.key]">{{ e.key }}</span>
+          <span class="shrink-0" :class="[ELEMENT_CLASS[e.key], isEn() ? 'w-11' : 'w-3']">{{ e.label }}</span>
           <div class="h-1.5 min-w-0 flex-1 overflow-hidden bg-surface-2">
             <div class="h-full" :style="{ width: `${e.pct}%`, background: ELEMENT_FILL[e.key] }" />
           </div>
@@ -368,10 +421,10 @@ function signClass(sign?: string) {
         </div>
       </div>
 
-      <p class="mb-2 mt-3 text-[13px] text-muted">模式平衡</p>
+      <p class="mb-2 mt-3 text-[13px] text-muted">{{ isEn() ? 'Modality Balance' : '模式平衡' }}</p>
       <div class="space-y-1.5">
         <div v-for="m in modes" :key="m.key" class="flex items-center gap-2 text-[13px]">
-          <span class="w-6 shrink-0 text-ink-2">{{ m.key }}</span>
+          <span class="shrink-0 text-ink-2" :class="isEn() ? 'w-16' : 'w-6'">{{ m.label }}</span>
           <div class="h-1.5 min-w-0 flex-1 overflow-hidden bg-surface-2">
             <div class="h-full bg-ink" :style="{ width: `${m.pct}%` }" />
           </div>
@@ -381,8 +434,12 @@ function signClass(sign?: string) {
     </section>
 
     <p class="px-1 text-[13px] leading-[1.6] text-muted">
-      <template v-if="hasAngles">盘面以上升点定在左侧，行星按黄道经度逆时针排列；相位线仅画容许度 3° 以内的组合。</template>
-      <template v-else>未算出上升与宫位，盘面按黄道经度排列，不标上升；宫位一栏显示为「—」。</template>
+      <template v-if="hasAngles">
+        {{ isEn() ? 'Ascendant is fixed on the left; planets run counter-clockwise by ecliptic longitude; aspect lines show orbs ≤ 3°.' : '盘面以上升点定在左侧，行星按黄道经度逆时针排列；相位线仅画容许度 3° 以内的组合。' }}
+      </template>
+      <template v-else>
+        {{ isEn() ? 'Ascendant and houses are omitted without birth time/place; planets are arranged by ecliptic longitude.' : '未算出上升与宫位，盘面按黄道经度排列，不标上升；宫位一栏显示为「—」。' }}
+      </template>
     </p>
   </div>
 </template>

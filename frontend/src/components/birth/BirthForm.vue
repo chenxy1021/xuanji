@@ -105,15 +105,15 @@ function onMinuteChange(e: Event) {
       </div>
       <div class="grid grid-cols-[1.25fr_1fr_1fr] gap-2">
         <select v-model.number="model.year" class="field" :aria-label="t('birth.year')" @change="clampDay">
-          <option v-for="y in years" :key="y" :value="y">{{ y }} {{ t('birth.year') }}</option>
+          <option v-for="y in years" :key="y" :value="y">{{ isEn() ? y : `${y} ${t('birth.year')}` }}</option>
         </select>
         <select v-model.number="model.month" class="field" :aria-label="t('birth.month')" @change="clampDay">
           <option v-for="m in months" :key="m" :value="m">
-            {{ model.calendar === 'solar' || isEn() ? `${m} ${t('birth.month')}` : `${LUNAR_MONTHS[m - 1]}月` }}
+            {{ isEn() ? `${t('birth.month')} ${m}` : model.calendar === 'solar' ? `${m} ${t('birth.month')}` : `${LUNAR_MONTHS[m - 1]}月` }}
           </option>
         </select>
         <select v-model.number="model.day" class="field" :aria-label="t('birth.day')">
-          <option v-for="d in model.calendar === 'solar' ? days : lunarDays" :key="d" :value="d">{{ d }} {{ t('birth.day') }}</option>
+          <option v-for="d in model.calendar === 'solar' ? days : lunarDays" :key="d" :value="d">{{ isEn() ? `${t('birth.day')} ${d}` : `${d} ${t('birth.day')}` }}</option>
         </select>
       </div>
       <label v-if="model.calendar === 'lunar'" class="mt-2 flex min-h-11 items-center gap-2 text-[13px] text-ink-2">
@@ -127,10 +127,10 @@ function onMinuteChange(e: Event) {
       <template v-if="!unknownTime">
         <div class="grid grid-cols-2 gap-2">
           <select :value="model.hour ?? ''" class="field" :aria-label="t('birth.hour')" @change="onHourChange">
-            <option v-for="h in hours" :key="h" :value="h">{{ pad(h) }} {{ t('birth.hour') }}</option>
+            <option v-for="h in hours" :key="h" :value="h">{{ isEn() ? `${pad(h)}h` : `${pad(h)} ${t('birth.hour')}` }}</option>
           </select>
           <select :value="model.minute ?? ''" class="field" :aria-label="t('birth.minute')" @change="onMinuteChange">
-            <option v-for="m in minutes" :key="m" :value="m">{{ pad(m) }} {{ t('birth.minute') }}</option>
+            <option v-for="m in minutes" :key="m" :value="m">{{ isEn() ? `${pad(m)}m` : `${pad(m)} ${t('birth.minute')}` }}</option>
           </select>
         </div>
         <p v-if="timeHint" class="mt-2 border-l-2 border-line-strong px-2.5 py-1 text-xs text-ink-2">

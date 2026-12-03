@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { StarKind, ZiweiChart, ZiweiPalace } from '@/api/types'
+import { isEn } from '@/i18n/terms'
 
 const props = defineProps<{ chart: ZiweiChart }>()
 
@@ -82,16 +83,16 @@ const sihuaPairs = computed(() => Object.entries(props.chart.sihua))
   <div class="space-y-4">
     <!-- 概要 -->
     <div class="flex flex-wrap items-center gap-1.5">
-      <span class="chip chip--primary">命宫 {{ chart.ming_gong }}</span>
-      <span class="chip">身宫 {{ chart.shen_gong }}</span>
+      <span class="chip chip--primary">{{ isEn() ? 'Ming' : '命宫' }} {{ chart.ming_gong }}</span>
+      <span class="chip">{{ isEn() ? 'Shen' : '身宫' }} {{ chart.shen_gong }}</span>
       <span class="chip">{{ chart.bureau }}</span>
-      <span class="chip tabular">虚岁 {{ chart.current_age }}</span>
+      <span class="chip tabular">{{ isEn() ? `Age ${chart.current_age}` : `虚岁 ${chart.current_age}` }}</span>
       <button
         type="button"
         class="btn-ghost ml-auto"
         @click="mode = mode === 'grid' ? 'list' : 'grid'"
       >
-        切{{ mode === 'grid' ? '列表' : '宫格' }}
+        {{ isEn() ? (mode === 'grid' ? 'List View' : 'Grid View') : `切${mode === 'grid' ? '列表' : '宫格'}` }}
       </button>
     </div>
 
@@ -148,7 +149,7 @@ const sihuaPairs = computed(() => Object.entries(props.chart.sihua))
               >{{ s.sihua }}</i>
             </span>
           </template>
-          <span v-else class="font-serif text-[13px] text-muted">无主星</span>
+          <span v-else class="font-serif text-[13px] text-muted">{{ isEn() ? 'Empty' : '无主星' }}</span>
         </span>
         <span class="flex min-w-0 flex-wrap gap-x-1 text-[13px] leading-[1.4] text-muted">
           <span v-for="s in minorOf(p).slice(0, 3)" :key="s.name" class="whitespace-nowrap" :class="KIND_STYLE[s.kind]">{{ s.name }}</span>
@@ -166,20 +167,20 @@ const sihuaPairs = computed(() => Object.entries(props.chart.sihua))
         style="grid-column: 2 / 4; grid-row: 2 / 4"
       >
         <p class="text-center font-serif text-[15px] leading-tight">
-          紫微在{{ chart.ming_gong }}
-          <span class="mt-0.5 block font-sans text-[13px] text-muted">身宫 · {{ chart.shen_gong }}</span>
+          {{ isEn() ? `Ming · ${chart.ming_gong}` : `紫微在${chart.ming_gong}` }}
+          <span class="mt-0.5 block font-sans text-[13px] text-muted">{{ isEn() ? `Shen · ${chart.shen_gong}` : `身宫 · ${chart.shen_gong}` }}</span>
         </p>
         <dl class="space-y-1 text-[13px] text-muted">
           <div class="flex items-baseline justify-between gap-2">
-            <dt>性别</dt>
+            <dt>{{ isEn() ? 'Gender' : '性别' }}</dt>
             <dd class="text-[13px] font-medium text-ink">{{ chart.gender }}</dd>
           </div>
           <div class="flex items-baseline justify-between gap-2">
-            <dt>农历</dt>
+            <dt>{{ isEn() ? 'Lunar' : '农历' }}</dt>
             <dd class="text-right text-[12px] text-ink">{{ lunarShort(chart.lunar_date) }}</dd>
           </div>
           <div v-for="(pair, idx) in [sihuaPairs.slice(0, 2), sihuaPairs.slice(2, 4)]" :key="idx" class="flex justify-between gap-2">
-            <dt>{{ idx === 0 ? '四化' : '' }}</dt>
+            <dt>{{ idx === 0 ? (isEn() ? 'Si Hua' : '四化') : '' }}</dt>
             <dd class="text-right text-[13px] text-ink">
               <span v-for="[hua, star] in pair" :key="hua" class="ml-1">{{ hua }}{{ star }}</span>
             </dd>
@@ -217,10 +218,13 @@ const sihuaPairs = computed(() => Object.entries(props.chart.sihua))
     <ul class="flex flex-wrap gap-x-2.5 gap-y-1 text-[13px] text-muted">
       <li v-for="[hua, star] in sihuaPairs" :key="hua" class="inline-flex items-center gap-1">
         <span class="inline-block rounded-[3px] border px-[2px] leading-[1.2]" :class="HUA_STYLE[hua]">{{ hua }}</span>
-        化{{ hua }}
+        {{ isEn() ? '' : `化${hua}` }}
         <span class="text-ink-2">{{ star }}</span>
       </li>
-      <li class="w-full">·<span class="text-success">吉星</span> ·<span class="text-danger">煞星</span> · 灰色为辅星；点宫位高亮三方四正并看全部星曜</li>
+      <li class="w-full">
+        <template v-if="isEn()">·<span class="text-success">Lucky</span> ·<span class="text-danger">Malefic</span> · Gray = Minor; click a palace to highlight Trine &amp; Opposite</template>
+        <template v-else>·<span class="text-success">吉星</span> ·<span class="text-danger">煞星</span> · 灰色为辅星；点宫位高亮三方四正并看全部星曜</template>
+      </li>
     </ul>
 
     <!-- 宫位详情 -->
@@ -234,31 +238,31 @@ const sihuaPairs = computed(() => Object.entries(props.chart.sihua))
           {{ selected.name }}
           <small class="ml-1.5 text-[13px] font-normal text-muted">{{ selected.stem }}{{ selected.branch }}</small>
         </p>
-        <button type="button" class="btn-ghost" @click="selected = null">收起</button>
+        <button type="button" class="btn-ghost" @click="selected = null">{{ isEn() ? 'Close' : '收起' }}</button>
       </div>
       <dl class="space-y-1 text-[12px]">
         <div class="flex gap-2">
-          <dt class="w-9 shrink-0 text-muted">大限</dt>
-          <dd class="text-ink-2">{{ decadeOf(selected) ? `${decadeOf(selected)!.start_age}-${decadeOf(selected)!.end_age} 岁` : '—' }}</dd>
+          <dt class="w-16 shrink-0 text-muted">{{ isEn() ? 'Decade' : '大限' }}</dt>
+          <dd class="text-ink-2">{{ decadeOf(selected) ? `${decadeOf(selected)!.start_age}-${decadeOf(selected)!.end_age}${isEn() ? '' : ' 岁'}` : '—' }}</dd>
         </div>
         <div class="flex gap-2">
-          <dt class="w-9 shrink-0 text-muted">星曜</dt>
+          <dt class="w-16 shrink-0 text-muted">{{ isEn() ? 'Stars' : '星曜' }}</dt>
           <dd class="flex flex-wrap gap-x-2 text-ink-2">
             <span v-for="s in selected.stars" :key="s.name" :class="KIND_STYLE[s.kind]">
               {{ s.name }}<span v-if="s.brightness" class="text-muted">·{{ s.brightness }}</span>
-              <i v-if="s.sihua" class="not-italic" :class="HUA_STYLE[s.sihua]"> 化{{ s.sihua }}</i>
+              <i v-if="s.sihua" class="not-italic" :class="HUA_STYLE[s.sihua]"> {{ isEn() ? s.sihua : `化${s.sihua}` }}</i>
             </span>
-            <span v-if="!selected.stars.length">无</span>
+            <span v-if="!selected.stars.length">{{ isEn() ? 'None' : '无' }}</span>
           </dd>
         </div>
         <div class="flex gap-2">
-          <dt class="w-9 shrink-0 text-muted">状态</dt>
+          <dt class="w-16 shrink-0 text-muted">{{ isEn() ? 'Role' : '状态' }}</dt>
           <dd class="text-ink-2">
-            {{ selected.is_ming || selected.is_shen ? [selected.is_ming ? '命宫' : '', selected.is_shen ? '身宫' : ''].filter(Boolean).join(' · ') : '普通宫位' }}
+            {{ selected.is_ming || selected.is_shen ? [selected.is_ming ? (isEn() ? 'Ming' : '命宫') : '', selected.is_shen ? (isEn() ? 'Shen' : '身宫') : ''].filter(Boolean).join(' · ') : (isEn() ? 'Standard Palace' : '普通宫位') }}
           </dd>
         </div>
         <div v-if="relatedPalaces.length" class="flex gap-2">
-          <dt class="w-9 shrink-0 text-muted">三方四正</dt>
+          <dt class="w-16 shrink-0 text-muted">{{ isEn() ? 'Trine/Opp' : '三方四正' }}</dt>
           <dd class="text-ink-2">
             {{ relatedPalaces.map((p) => `${p.name}（${p.branch}）`).join(' · ') }}
           </dd>
@@ -268,14 +272,14 @@ const sihuaPairs = computed(() => Object.entries(props.chart.sihua))
 
     <!-- 大限列表 -->
     <section class="border-t border-line-strong pt-4">
-      <h3 class="form-label">大限</h3>
+      <h3 class="form-label">{{ isEn() ? 'Decade Cycles (Da Xian)' : '大限' }}</h3>
       <div class="scroll-x">
         <table class="w-full text-center text-[13px]">
           <thead>
             <tr class="border-b border-line-strong text-xs text-muted">
-              <th scope="col" class="px-2 py-1.5 font-medium">宫位</th>
-              <th scope="col" class="px-2 py-1.5 font-medium">地支</th>
-              <th scope="col" class="px-2 py-1.5 font-medium">年龄段</th>
+              <th scope="col" class="px-2 py-1.5 font-medium">{{ isEn() ? 'Palace' : '宫位' }}</th>
+              <th scope="col" class="px-2 py-1.5 font-medium">{{ isEn() ? 'Branch' : '地支' }}</th>
+              <th scope="col" class="px-2 py-1.5 font-medium">{{ isEn() ? 'Ages' : '年龄段' }}</th>
             </tr>
           </thead>
           <tbody>
@@ -287,7 +291,7 @@ const sihuaPairs = computed(() => Object.entries(props.chart.sihua))
             >
               <td class="px-2 py-2">{{ d.palace }}</td>
               <td class="px-2 py-2">{{ d.branch }}</td>
-              <td class="tabular whitespace-nowrap px-2 py-2">{{ d.start_age }}-{{ d.end_age }} 岁</td>
+              <td class="tabular whitespace-nowrap px-2 py-2">{{ d.start_age }}-{{ d.end_age }}{{ isEn() ? '' : ' 岁' }}</td>
             </tr>
           </tbody>
         </table>

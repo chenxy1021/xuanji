@@ -2,37 +2,59 @@
 import { computed, onMounted, ref } from 'vue'
 import { createChart } from '@/api/client'
 import { t } from '@/i18n'
+import { isEn } from '@/i18n/terms'
 
 const props = withDefaults(defineProps<{ submitting?: boolean }>(), { submitting: false })
 const emit = defineEmits<{ submit: [{ options: Record<string, unknown>; title: string }] }>()
 
 type Method = 'coins' | 'time' | 'number'
-const METHODS: { id: Method; name: string; description: string }[] = [
+const METHODS_ZH: { id: Method; name: string; description: string }[] = [
   { id: 'coins', name: '铜钱摇卦', description: '摇六次，自下而上记录 6/7/8/9' },
   { id: 'time', name: '时间起卦', description: '以当前/指定年月日时起卦（梅花易数法）' },
   { id: 'number', name: '数字起卦', description: '报两个正整数，以数取卦与动爻' },
 ]
+const METHODS_EN: Record<Method, { name: string; description: string }> = {
+  coins: { name: 'Three Coins', description: 'Toss 6 times from bottom to top (6/7/8/9)' },
+  time: { name: 'Time Casting', description: 'Cast from the current date and hour branch' },
+  number: { name: 'Numbers', description: 'Pick two positive integers to derive hexagram & moving line' },
+}
 
 const method = ref<Method>('coins')
 // 六爻自下而上：6 老阴 / 7 少阳 / 8 少阴 / 9 老阳
-const LINES = [
-  { value: 6, label: '6 老阴' },
-  { value: 7, label: '7 少阳' },
-  { value: 8, label: '8 少阴' },
-  { value: 9, label: '9 老阳' },
-]
+const LINES = computed(() =>
+  isEn()
+    ? [
+        { value: 6, label: '6 Old Yin (×)' },
+        { value: 7, label: '7 Young Yang' },
+        { value: 8, label: '8 Young Yin' },
+        { value: 9, label: '9 Old Yang (○)' },
+      ]
+    : [
+        { value: 6, label: '6 老阴' },
+        { value: 7, label: '7 少阳' },
+        { value: 8, label: '8 少阴' },
+        { value: 9, label: '9 老阳' },
+      ],
+)
 const lines = ref<number[]>([7, 8, 7, 8, 9, 6])
 const numbers = ref<[number, number]>([7, 13])
 const question = ref('')
 const error = ref('')
-const methods = ref(METHODS)
+const serverMethods = ref<Record<string, { name: string; description: string }>>({})
+const methods = computed(() =>
+  METHODS_ZH.map((m) =>
+    isEn()
+      ? { id: m.id, ...METHODS_EN[m.id] }
+      : { ...m, ...serverMethods.value[m.id] },
+  ),
+)
 
 onMounted(async () => {
   try {
     const env = await createChart('liuyao', { options: { method: 'time' } })
     const available = (env.input as { available_methods?: Record<string, { name: string; description: string }> })
       .available_methods
-    if (available) methods.value = METHODS.map((m) => ({ ...m, ...available[m.id] }))
+    if (available) serverMethods.value = available
   } catch {
     /* 说明文字以本地兜底 */
   }

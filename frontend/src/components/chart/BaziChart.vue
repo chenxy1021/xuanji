@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { BaziChart } from '@/api/types'
+import { isEn } from '@/i18n/terms'
 
 const props = defineProps<{ chart: BaziChart }>()
 
@@ -13,17 +14,27 @@ const WUXING: Record<string, 'mu' | 'huo' | 'tu' | 'jin' | 'shui'> = {
   壬: 'shui', 癸: 'shui', 亥: 'shui', 子: 'shui',
 }
 const WX_LABEL = { mu: '木', huo: '火', tu: '土', jin: '金', shui: '水' } as const
+const WX_LABEL_EN = { mu: 'Wood', huo: 'Fire', tu: 'Earth', jin: 'Metal', shui: 'Water' } as const
 const charColor = (ch: string) => ({ color: `var(--color-${WUXING[ch] ?? 'text'})` })
 
-const columns = [
-  { key: 'year', label: '年柱' },
-  { key: 'month', label: '月柱' },
-  { key: 'day', label: '日柱' },
-  { key: 'hour', label: '时柱' },
-] as const
+const columns = computed(() =>
+  isEn()
+    ? ([
+        { key: 'year', label: 'Year' },
+        { key: 'month', label: 'Month' },
+        { key: 'day', label: 'Day' },
+        { key: 'hour', label: 'Hour' },
+      ] as const)
+    : ([
+        { key: 'year', label: '年柱' },
+        { key: 'month', label: '月柱' },
+        { key: 'day', label: '日柱' },
+        { key: 'hour', label: '时柱' },
+      ] as const),
+)
 
 const pillars = computed(() =>
-  columns.map((c) => ({ ...c, pillar: props.chart.pillars[c.key], isDay: c.key === 'day' })),
+  columns.value.map((c) => ({ ...c, pillar: props.chart.pillars[c.key], isDay: c.key === 'day' })),
 )
 
 // 五行统计（干支各计一次）
@@ -53,7 +64,7 @@ const WX_ORDER = ['mu', 'huo', 'tu', 'jin', 'shui'] as const
 const wuxingRows = computed(() =>
   WX_ORDER.map((wx) => ({
     key: wx,
-    label: WX_LABEL[wx],
+    label: isEn() ? WX_LABEL_EN[wx] : WX_LABEL[wx],
     n: wuxingCount.value[wx] ?? 0,
   })),
 )
@@ -66,17 +77,17 @@ const maxWx = computed(() => Math.max(1, ...wuxingRows.value.map((r) => r.n)))
     <section class="chart-frame">
       <header class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <p class="label">四柱</p>
+          <p class="label">{{ isEn() ? 'Four Pillars' : '四柱' }}</p>
           <p class="tabular mt-1.5 text-[13px] leading-[1.6]">{{ chart.solar_date }}</p>
           <p class="text-[13px] leading-[1.6] text-muted">
-            农历 {{ chart.lunar_date }} {{ chart.shichen }}
+            {{ isEn() ? 'Lunar' : '农历' }} {{ chart.lunar_date }} {{ chart.shichen }}
             <template v-if="chart.zishi !== '无'"> · {{ chart.zishi }}</template>
           </p>
         </div>
         <span v-if="tst" class="chip chip--primary shrink-0">
-          真太阳时 {{ tst.true_solar_time.slice(11) }}
+          {{ isEn() ? 'TST' : '真太阳时' }} {{ tst.true_solar_time.slice(11) }}
         </span>
-        <span v-else class="chip shrink-0">未校正</span>
+        <span v-else class="chip shrink-0">{{ isEn() ? 'Uncorrected' : '未校正' }}</span>
       </header>
 
       <!-- 四柱：细线分栏，日柱朱砂批注 -->
@@ -89,7 +100,7 @@ const maxWx = computed(() => Math.max(1, ...wuxingRows.value.map((r) => r.n)))
         >
           <p class="text-[13px]" :class="p.isDay ? 'text-accent' : 'text-muted'">{{ p.label }}</p>
           <p class="mt-1 truncate text-[13px]" :class="p.isDay ? 'font-medium text-accent' : 'text-ink-2'">
-            {{ p.isDay ? '日主' : p.pillar.shishen }}
+            {{ p.isDay ? (isEn() ? 'Day Master' : '日主') : p.pillar.shishen }}
           </p>
           <p class="mt-1.5 font-serif text-[32px] leading-[1.05]" :style="charColor(p.pillar.gan)">
             {{ p.pillar.gan }}
@@ -98,7 +109,7 @@ const maxWx = computed(() => Math.max(1, ...wuxingRows.value.map((r) => r.n)))
             {{ p.pillar.zhi }}
           </p>
           <div class="mt-2 border-t border-line/70 pt-1.5">
-            <p class="text-[12px] text-muted">藏干</p>
+            <p class="text-[12px] text-muted">{{ isEn() ? 'Hidden' : '藏干' }}</p>
             <p class="mt-0.5 text-[12px] leading-[1.5] text-ink-2">{{ p.pillar.canggan }}</p>
           </div>
         </div>
@@ -134,8 +145,8 @@ const maxWx = computed(() => Math.max(1, ...wuxingRows.value.map((r) => r.n)))
     <!-- 神煞 -->
     <section v-if="shensha.length">
       <div class="mb-2 flex items-baseline justify-between">
-        <h3 class="form-label mb-0">神煞</h3>
-        <span class="text-xs text-muted">{{ shensha.length }} 项</span>
+        <h3 class="form-label mb-0">{{ isEn() ? 'Auxiliary Stars (Shen Sha)' : '神煞' }}</h3>
+        <span class="text-xs text-muted">{{ isEn() ? shensha.length : `${shensha.length} 项` }}</span>
       </div>
       <ul class="flex flex-wrap gap-1.5">
         <li v-for="s in shensha" :key="s.name" class="chip" :title="s.detail">
@@ -147,8 +158,8 @@ const maxWx = computed(() => Math.max(1, ...wuxingRows.value.map((r) => r.n)))
     <!-- 大运 -->
     <section v-if="chart.dayun.length">
       <div class="mb-2 flex items-baseline justify-between">
-        <h3 class="form-label mb-0">大运</h3>
-        <span class="text-xs text-muted">{{ chart.qiyun }}起运 · {{ chart.forward ? '顺行' : '逆行' }}</span>
+        <h3 class="form-label mb-0">{{ isEn() ? 'Luck Cycles (Da Yun)' : '大运' }}</h3>
+        <span class="text-xs text-muted">{{ isEn() ? `Starts ${chart.qiyun} · ${chart.forward ? 'Forward' : 'Reverse'}` : `${chart.qiyun}起运 · ${chart.forward ? '顺行' : '逆行'}` }}</span>
       </div>
       <div class="scroll-x -mx-1 px-1">
         <ul class="flex snap-x snap-mandatory gap-2 pb-1">

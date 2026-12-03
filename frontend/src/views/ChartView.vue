@@ -119,6 +119,39 @@ const extraFields = computed(() =>
   route.value === 'option-birth' ? (spec.value?.fields ?? []) : [],
 )
 const today = todayLabel()
+
+function fillExample() {
+  if (route.value === 'birth' || route.value === 'synastry' || route.value === 'option-birth') {
+    birthStore.birth = {
+      calendar: 'solar',
+      year: 1994,
+      month: 10,
+      day: 21,
+      hour: 8,
+      minute: 45,
+      shichen: null,
+      is_leap_month: false,
+      gender: 'male',
+      place: { name: '长沙', province: '湖南', longitude: 112.939, latitude: 28.228, timezone: 8 },
+      true_solar_time: true,
+    }
+    if (route.value === 'synastry') {
+      secondaryStore.birth = {
+        calendar: 'solar',
+        year: 1996,
+        month: 3,
+        day: 8,
+        hour: 20,
+        minute: 30,
+        shichen: null,
+        is_leap_month: false,
+        gender: 'female',
+        place: { name: '杭州', province: '浙江', longitude: 120.155, latitude: 30.274, timezone: 8 },
+        true_solar_time: true,
+      }
+    }
+  }
+}
 </script>
 
 <template>
@@ -174,6 +207,11 @@ const today = todayLabel()
             </button>
           </div>
           <p v-if="route === 'synastry'" class="mb-3 text-xs text-muted">{{ t('chart.filling', { name: formTitle }) }}</p>
+          <div v-if="route === 'birth' || route === 'synastry' || route === 'option-birth'" class="mb-3 flex justify-end">
+            <button type="button" class="chip hover:border-primary hover:text-primary" @click="fillExample">
+              ✦ {{ t('chart.fillExample') }}
+            </button>
+          </div>
 
           <TarotForm v-if="route === 'tarot'" :submitting="submitting" @submit="submitOptions" />
           <LiuyaoForm v-else-if="route === 'liuyao'" :submitting="submitting" @submit="submitOptions" />

@@ -3,15 +3,16 @@ import { computed, onMounted, ref } from 'vue'
 import { createChart } from '@/api/client'
 import type { SpreadInfo } from '@/api/types'
 import { t } from '@/i18n'
+import { isEn } from '@/i18n/terms'
 
 const props = withDefaults(defineProps<{ submitting?: boolean }>(), { submitting: false })
 const emit = defineEmits<{ submit: [{ options: Record<string, unknown>; title: string }] }>()
 
-const SPREADS: { id: string; name: string; description: string }[] = [
-  { id: 'single', name: '单张牌', description: '针对一个问题，看当下的核心讯息' },
-  { id: 'three', name: '三张牌', description: '过去、现在、未来的时间线' },
-  { id: 'five', name: '五张牌', description: '现状、阻力、助力、建议、结果' },
-  { id: 'celtic', name: '凯尔特十字', description: '十个位置的完整牌阵，适合复杂问题' },
+const SPREADS: { id: string; name: string; name_en: string; description: string; description_en: string }[] = [
+  { id: 'single', name: '单张牌', name_en: 'Single Card', description: '针对一个问题，看当下的核心讯息', description_en: 'One card for the core message right now' },
+  { id: 'three', name: '三张牌', name_en: 'Three Cards', description: '过去、现在、未来的时间线', description_en: 'Past, present, and future timeline' },
+  { id: 'five', name: '五张牌', name_en: 'Five Cards', description: '现状、阻力、助力、建议、结果', description_en: 'Situation, obstacle, support, advice, outcome' },
+  { id: 'celtic', name: '凯尔特十字', name_en: 'Celtic Cross', description: '十个位置的完整牌阵，适合复杂问题', description_en: 'Full 10-card spread for complex situations' },
 ]
 
 const spread = ref('three')
@@ -32,8 +33,9 @@ onMounted(async () => {
 
 const spreads = computed(() =>
   SPREADS.map((s) => ({
-    ...s,
-    description: quickRefs.value[s.id]?.description ?? s.description,
+    id: s.id,
+    name: isEn() ? s.name_en : s.name,
+    description: isEn() ? s.description_en : (quickRefs.value[s.id]?.description ?? s.description),
     count: quickRefs.value[s.id]?.count,
   })),
 )

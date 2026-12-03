@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { MeihuaChart, MeihuaGua, MeihuaTrigramInfo } from '@/api/chartKinds'
+import { isEn } from '@/i18n/terms'
 
 const props = defineProps<{ chart: MeihuaChart }>()
 
@@ -89,9 +90,9 @@ function lineClass(block: { moving: boolean }, index: number) {
     <section class="grid grid-cols-3 gap-2">
       <article
         v-for="block in [
-          { label: '本卦', gua: ben, lines: benLines, moving: true },
-          { label: '互卦', gua: hu, lines: linesOf(hu), moving: false },
-          { label: '变卦', gua: bian, lines: bianLines, moving: false },
+          { label: isEn() ? 'Primary' : '本卦', gua: ben, lines: benLines, moving: true },
+          { label: isEn() ? 'Nuclear' : '互卦', gua: hu, lines: linesOf(hu), moving: false },
+          { label: isEn() ? 'Changed' : '变卦', gua: bian, lines: bianLines, moving: false },
         ]"
         :key="block.label"
         class="border-t border-line px-2 pb-2 pt-3 text-center"
@@ -119,9 +120,9 @@ function lineClass(block: { moving: boolean }, index: number) {
     </section>
 
     <section v-if="tiYongText || relation || chart.judgement" class="space-y-2 border-l-2 border-line-strong py-1 pl-3">
-      <p v-if="tiYongText" class="text-[13px]"><span class="text-muted">体用：</span>{{ tiYongText }}</p>
+      <p v-if="tiYongText" class="text-[13px]"><span class="text-muted">{{ isEn() ? 'Body / Use: ' : '体用：' }}</span>{{ tiYongText }}</p>
       <p v-if="relation" class="text-[13px] leading-[1.6]">
-        <span class="text-muted">生克：</span>
+        <span class="text-muted">{{ isEn() ? 'Relation: ' : '生克：' }}</span>
         <span :class="relationClass">{{ relation.name }}</span>
         <span v-if="relation.explain">　{{ relation.explain }}</span>
       </p>

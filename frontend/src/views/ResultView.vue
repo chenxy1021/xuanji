@@ -18,6 +18,7 @@ import { useChartsStore } from '@/stores/charts'
 import { useAuthStore } from '@/stores/auth'
 import { getRecord } from '@/api/client'
 import { t, useLocale } from '@/i18n'
+import { translateChartMarkdown } from '@/i18n/chartTextEn'
 import { systemNameById } from '@/i18n/terms'
 import {
   isBaziChart,
@@ -113,8 +114,15 @@ const hasBirth = computed(() => {
 })
 
 const tab = ref<'analysis' | 'chat'>('analysis')
+const hasAiReading = ref(false)
 const masked = ref(false)
 const boardOpen = ref(true)
+const stageExpanded = ref(false)
+
+function openAiReading() {
+  tab.value = 'chat'
+  requestAnimationFrame(() => document.querySelector('[data-ai-panel]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+}
 // 手机上 sticky Tab 紧贴固定顶栏；切到 AI 时把 Tab 滚到顶部，避免正文从其下方穿过
 watch(tab, (v) => {
   if (v !== 'chat' || window.innerWidth >= 1024) return
@@ -136,18 +144,22 @@ const firstParagraph = computed(() => {
 })
 const tune = computed(() => {
   const line = firstParagraph.value.split(/(?<=[。！？.!?])/)[0]?.trim() ?? ''
-  return masked.value ? maskBirthText(line) : line
+  const out = masked.value ? maskBirthText(line) : line
+  if (!out || locale.value !== 'en') return out
+  return translateChartMarkdown(out, envelope.value?.system ?? '')
 })
 
 // 「## 输入」这类纯元信息段不进长文；首个标题改成一级，避免与页面 h2 撞级
-const textBlock = computed(() =>
-  (envelope.value?.text ?? '')
+const textBlock = computed(() => {
+  const raw = (envelope.value?.text ?? '')
     .split(/\n(?=## )/)
     .filter((b) => !/^##[^\n]*(输入|Input)/m.test(b))
     .filter((b) => !/^##[^\n]*\n-\s*(阳历|Solar)\b/m.test(b))
     .join('\n')
-    .replace(/^## /, '# '),
-)
+    .replace(/^## /, '# ')
+  if (!raw || locale.value !== 'en') return raw
+  return translateChartMarkdown(raw, envelope.value?.system ?? '')
+})
 
 /** 隐藏生辰时，长文里后端自带的日期/时刻/出生地也要一并打码，避免右栏泄露 */
 function maskBirthText(raw: string) {
@@ -183,7 +195,9 @@ const WX: Record<string, 'mu' | 'huo' | 'tu' | 'jin' | 'shui'> = {
   壬: 'shui', 癸: 'shui', 亥: 'shui', 子: 'shui',
 }
 const WX_ORDER = ['mu', 'huo', 'tu', 'jin', 'shui'] as const
-const WX_LABEL: Record<string, string> = { mu: '木', huo: '火', tu: '土', jin: '金', shui: '水' }
+const WX_LABEL_ZH: Record<string, string> = { mu: '木', huo: '火', tu: '土', jin: '金', shui: '水' }
+const WX_LABEL_EN: Record<string, string> = { mu: 'Wood', huo: 'Fire', tu: 'Earth', jin: 'Metal', shui: 'Water' }
+const wxLabel = (k: string) => (locale.value === 'en' ? WX_LABEL_EN[k] : WX_LABEL_ZH[k]) ?? k
 
 // 八字：四柱八个干支的五行计数（真实盘面数据，不是打分）
 const stemDist = computed(() => {
@@ -192,15 +206,20 @@ const stemDist = computed(() => {
   for (const p of Object.values(bazi.value.pillars)) {
     for (const ch of [p.gan, p.zhi]) {
       const k = WX[ch]
-      if (k) count[WX_LABEL[k]] = (count[WX_LABEL[k]] ?? 0) + 1
+      if (k) {
+        const lbl = wxLabel(k)
+        count[lbl] = (count[lbl] ?? 0) + 1
+      }
     }
   }
-  return distRows(count, WX_ORDER.map((k) => WX_LABEL[k]))
+  return distRows(count, WX_ORDER.map((k) => wxLabel(k)))
 })
 
-const KEYS = { 木: 'mu', 火: 'huo', 土: 'tu', 金: 'jin', 水: 'shui' } as const
-const ELEMENT_KEYS = { 火: 'huo', 土: 'tu', 风: 'jin', 水: 'shui' } as const
-const MODE_KEYS = { 基本: 'huo', 固定: 'tu', 变动: 'jin' } as const
+const KEYS = { 木: 'mu', 火: 'huo', 土: 'tu', 金: 'jin', 水: 'shui', Wood: 'mu', Fire: 'huo', Earth: 'tu', Metal: 'jin', Water: 'shui' } as const
+const ELEMENT_KEYS = { 火: 'huo', 土: 'tu', 风: 'jin', 水: 'shui', Fire: 'huo', Earth: 'tu', Air: 'jin', Water: 'shui' } as const
+const ELEMENT_EN: Record<string, string> = { 火: 'Fire', 土: 'Earth', 风: 'Air', 水: 'Water' }
+const MODE_KEYS = { 基本: 'huo', 固定: 'tu', 变动: 'jin', Cardinal: 'huo', Fixed: 'tu', Mutable: 'jin' } as const
+const MODE_EN: Record<string, string> = { 基本: 'Cardinal', 固定: 'Fixed', 变动: 'Mutable' }
 
 function distRows(count: Record<string, number>, order: string[]) {
   const total = Object.values(count).reduce((a, b) => a + b, 0)
@@ -217,22 +236,37 @@ const summaryLine = computed(() => {
   const e = envelope.value
   if (!e) return ''
   const c = e.chart
+  const en = locale.value === 'en'
   if (bazi.value) {
     const dayGan = bazi.value.pillars.day?.gan ?? ''
-    const dayEl = WX_LABEL[WX[dayGan]] ?? ''
+    const dayEl = WX[dayGan] ? wxLabel(WX[dayGan]) : ''
     const dist = stemDist.value
-    const counts = dist ? dist.map((r) => `${r.label}${r.n}`).join(' ') : ''
-    return [dayGan ? `${dayGan}${dayEl}日主` : '', counts].filter(Boolean).join(metaSep.value)
+    const counts = dist ? dist.map((r) => `${r.label} ${r.n}`).join(en ? ' · ' : ' ') : ''
+    return [dayGan ? (en ? `Day Master ${dayGan} (${dayEl})` : `${dayGan}${dayEl}日主`) : '', counts].filter(Boolean).join(metaSep.value)
   }
   if (astro.value) {
     const a = astro.value
-    const parts = [a.sun?.sign ? `太阳${a.sun.sign}` : '', a.moon?.sign ? `月亮${a.moon.sign}` : '', a.rising?.sign ? `上升${a.rising.sign}` : '']
+    const SIGN_EN: Record<string, string> = {
+      白羊: 'Aries', 金牛: 'Taurus', 双子: 'Gemini', 巨蟹: 'Cancer',
+      狮子: 'Leo', 处女: 'Virgo', 天秤: 'Libra', 天蝎: 'Scorpio',
+      射手: 'Sagittarius', 摩羯: 'Capricorn', 水瓶: 'Aquarius', 双鱼: 'Pisces',
+    }
+    const trS = (s?: string) => (s && en ? (SIGN_EN[s] ?? s) : (s ?? ''))
+    const parts = [
+      a.sun?.sign ? `${t('fact.sun')} ${trS(a.sun.sign)}` : '',
+      a.moon?.sign ? `${t('fact.moon')} ${trS(a.moon.sign)}` : '',
+      a.rising?.sign ? `${t('fact.rising')} ${trS(a.rising.sign)}` : '',
+    ]
     return parts.filter(Boolean).join(metaSep.value)
   }
   if (ziwei.value) {
     const ming = ziwei.value.palaces.find((p) => p.is_ming)
     const majors = ming?.stars.filter((s) => s.kind === 'major').map((s) => s.name) ?? []
-    return [ming ? `命宫 ${ming.branch}` : '', ziwei.value.bureau, majors.length ? `主星 ${majors.join('、')}` : '']
+    return [
+      ming ? `${t('fact.mingPalace')} ${ming.branch}` : '',
+      ziwei.value.bureau,
+      majors.length ? `${t('fact.mingStars')} ${majors.join(en ? ', ' : '、')}` : '',
+    ]
       .filter(Boolean)
       .join(metaSep.value)
   }
@@ -240,31 +274,43 @@ const summaryLine = computed(() => {
     const anchors = c.lifelong?.anchors ?? []
     return anchors.map((x) => `${x.label} ${x.ganzhi}`).join(metaSep.value)
   }
-  if (isSynastryChart(c)) return `合盘 ${c.score} 分${metaSep.value}${c.level}`
+  if (isSynastryChart(c)) return en ? `Score ${c.score} · ${c.level}` : `合盘 ${c.score} 分${metaSep.value}${c.level}`
   if (isTarotChart(c)) {
-    const names = c.cards.slice(0, 3).map((x) => `${x.position}${x.name}`).join(metaSep.value)
+    const names = c.cards.slice(0, 3).map((x) => `${x.position} ${x.name}`).join(metaSep.value)
     return [c.spread_name, names].filter(Boolean).join(metaSep.value)
   }
   if (isLiuyaoChart(c)) {
-    const moving = c.moving_lines?.length ? `动爻 ${c.moving_lines.join('、')}` : '静卦'
-    return `本卦 ${c.ben_gua.name}${metaSep.value}${moving}`
+    const moving = c.moving_lines?.length
+      ? `${t('fact.movingLines')} ${c.moving_lines.join(en ? ', ' : '、')}`
+      : t('fact.static')
+    return `${t('fact.benGua')} ${c.ben_gua.name}${metaSep.value}${moving}`
   }
   if (isMeihuaChart(c)) {
     const ben = c.ben ?? c.ben_gua
     const rel = typeof c.relation === 'string' ? c.relation : c.relation?.name
-    return [ben?.name ? `本卦 ${ben.name}` : '', rel].filter(Boolean).join(metaSep.value)
+    return [ben?.name ? `${t('fact.benGua')} ${ben.name}` : '', rel].filter(Boolean).join(metaSep.value)
   }
-  if (isKongmingChart(c)) return `第 ${c.lot.number} 签${metaSep.value}${c.lot.level}${metaSep.value}${c.lot.hexagram}`
+  if (isKongmingChart(c)) return `${en ? `Lot #${c.lot.number}` : `第 ${c.lot.number} 签`}${metaSep.value}${c.lot.level}${metaSep.value}${c.lot.hexagram}`
   if (isMbtiChart(c)) return `${c.type}${metaSep.value}${c.name}`
   return ''
 })
 
-const astroElements = computed(() =>
-  astro.value ? distRows(astro.value.balance?.elements ?? {}, Object.keys(ELEMENT_KEYS)) : null,
-)
-const astroModes = computed(() =>
-  astro.value ? distRows(astro.value.balance?.modes ?? {}, Object.keys(MODE_KEYS)) : null,
-)
+const astroElements = computed(() => {
+  if (!astro.value) return null
+  const raw = astro.value.balance?.elements ?? {}
+  if (locale.value !== 'en') return distRows(raw, ['火', '土', '风', '水'])
+  const mapped: Record<string, number> = {}
+  for (const [k, v] of Object.entries(raw)) mapped[ELEMENT_EN[k] ?? k] = v
+  return distRows(mapped, ['Fire', 'Earth', 'Air', 'Water'])
+})
+const astroModes = computed(() => {
+  if (!astro.value) return null
+  const raw = astro.value.balance?.modes ?? {}
+  if (locale.value !== 'en') return distRows(raw, ['基本', '固定', '变动'])
+  const mapped: Record<string, number> = {}
+  for (const [k, v] of Object.entries(raw)) mapped[MODE_EN[k] ?? k] = v
+  return distRows(mapped, ['Cardinal', 'Fixed', 'Mutable'])
+})
 const distColor = (label: string) => `var(--color-${KEYS[label as keyof typeof KEYS] ?? ELEMENT_KEYS[label as keyof typeof ELEMENT_KEYS] ?? MODE_KEYS[label as keyof typeof MODE_KEYS] ?? 'primary'})`
 
 interface Fact {
@@ -282,14 +328,14 @@ const facts = computed<Fact[]>(() => {
   if (isBaziChart(c)) {
     const p = c.pillars
     const dayGan = p.day?.gan ?? ''
-    const dayEl = WX_LABEL[WX[dayGan]] ?? ''
+    const dayEl = WX[dayGan] ? wxLabel(WX[dayGan]) : ''
     const monthZhi = p.month?.zhi ?? ''
-    const monthEl = WX_LABEL[WX[monthZhi]] ?? ''
+    const monthEl = WX[monthZhi] ? wxLabel(WX[monthZhi]) : ''
     const counts = stemDist.value?.map((r) => `${r.label}${r.n}`).join(' ') ?? ''
     const total = stemDist.value?.reduce((a, r) => a + r.n, 0) ?? 0
     return [
-      { label: t('fact.dayMaster'), value: `${dayGan}${dayEl}` || '—', hint: `${p.day?.zhi ?? ''} · ${t('fact.dayBranch')}` },
-      { label: t('fact.monthBranch'), value: `${monthZhi}${monthEl}` || '—', hint: p.month?.shishen ?? '' },
+      { label: t('fact.dayMaster'), value: `${dayGan} ${dayEl}`.trim() || '—', hint: `${p.day?.zhi ?? ''} · ${t('fact.dayBranch')}` },
+      { label: t('fact.monthBranch'), value: `${monthZhi} ${monthEl}`.trim() || '—', hint: p.month?.shishen ?? '' },
       { label: t('fact.elements'), value: counts || '—', hint: t('fact.chars', { n: total }) },
       {
         label: t('fact.luckStart'),
@@ -323,13 +369,20 @@ const facts = computed<Fact[]>(() => {
 
   if (astro.value) {
     const a = astro.value
+    const en = locale.value === 'en'
+    const SIGN_EN: Record<string, string> = {
+      白羊: 'Aries', 金牛: 'Taurus', 双子: 'Gemini', 巨蟹: 'Cancer',
+      狮子: 'Leo', 处女: 'Virgo', 天秤: 'Libra', 天蝎: 'Scorpio',
+      射手: 'Sagittarius', 摩羯: 'Capricorn', 水瓶: 'Aquarius', 双鱼: 'Pisces',
+    }
+    const trS = (s?: string) => (s && en ? (SIGN_EN[s] ?? s) : (s ?? ''))
     const topElement = [...(astroElements.value ?? [])].sort((x, y) => y.n - x.n)[0]
     const topMode = [...(astroModes.value ?? [])].sort((x, y) => y.n - x.n)[0]
     const point = (p?: { sign?: string; degree_in_sign?: number } | null) =>
-      p?.sign ? `${p.sign} ${Math.round(p.degree_in_sign ?? 0)}°` : '—'
+      p?.sign ? `${trS(p.sign)} ${Math.round(p.degree_in_sign ?? 0)}°` : '—'
     return [
-      { label: t('fact.sun'), value: point(a.sun), hint: [a.sun?.element, a.sun?.mode].filter(Boolean).join(' · ') },
-      { label: t('fact.moon'), value: point(a.moon), hint: [a.moon?.element, a.moon?.mode].filter(Boolean).join(' · ') },
+      { label: t('fact.sun'), value: point(a.sun), hint: [en ? ELEMENT_EN[a.sun?.element ?? ''] ?? a.sun?.element : a.sun?.element, en ? MODE_EN[a.sun?.mode ?? ''] ?? a.sun?.mode : a.sun?.mode].filter(Boolean).join(' · ') },
+      { label: t('fact.moon'), value: point(a.moon), hint: [en ? ELEMENT_EN[a.moon?.element ?? ''] ?? a.moon?.element : a.moon?.element, en ? MODE_EN[a.moon?.mode ?? ''] ?? a.moon?.mode : a.moon?.mode].filter(Boolean).join(' · ') },
       { label: t('fact.rising'), value: point(a.rising), hint: a.rising ? t('fact.mingStart') : t('fact.notRising') },
       {
         label: t('fact.dominantElement'),
@@ -396,7 +449,7 @@ const facts = computed<Fact[]>(() => {
 
   if (isKongmingChart(c)) {
     return [
-      { label: t('fact.lotNumber'), value: `第 ${c.lot.number} 签`, hint: c.lot.palace },
+      { label: t('fact.lotNumber'), value: locale.value === 'en' ? `Lot #${c.lot.number}` : `第 ${c.lot.number} 签`, hint: c.lot.palace },
       { label: t('fact.lotLevel'), value: c.lot.level, hint: c.lot.fortune },
       { label: t('fact.hexagram'), value: c.lot.hexagram, hint: c.lot.changed },
     ]
@@ -498,9 +551,19 @@ function jump(id: string) {
       </div>
     </div>
 
-    <div class="result-grid">
+    <div class="result-grid" :class="{ 'result-grid--expanded': stageExpanded }">
       <!-- 左栏：盘面 + 周期 -->
       <aside class="result-side min-w-0">
+        <div class="mb-3 hidden items-center justify-between lg:flex">
+          <span class="label">{{ t('result.board') }} / {{ boardLabel }}</span>
+          <button
+            type="button"
+            class="let-action text-xs"
+            @click="stageExpanded = !stageExpanded"
+          >
+            {{ stageExpanded ? t('result.collapseStage') : t('result.expandStage') }}
+          </button>
+        </div>
         <button
           type="button"
           data-board-toggle
@@ -567,6 +630,26 @@ function jump(id: string) {
           </div>
         </header>
 
+        <!-- AI 解读醒目入口卡片 -->
+        <section v-if="tab === 'analysis'" class="ai-spotlight mb-6">
+          <div class="ai-spotlight__body">
+            <span class="ai-spotlight__icon" aria-hidden="true">✦</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="title-serif text-[18px] leading-snug">{{ t('result.aiSpotlightTitle') }}</h3>
+                <span v-if="hasAiReading" class="chip chip--primary !h-6 !px-2 !text-xs">{{ t('ai.saved') }}</span>
+              </div>
+              <p class="mt-1 text-[13px] leading-[1.6] text-ink-2">
+                {{ hasAiReading ? t('result.aiSpotlightSaved') : t('result.aiSpotlightDesc') }}
+              </p>
+            </div>
+          </div>
+          <button type="button" class="btn-primary ai-spotlight__btn shrink-0" @click="openAiReading">
+            {{ hasAiReading ? t('result.aiSpotlightView') : t('result.aiSpotlightCta') }}
+            <span aria-hidden="true">→</span>
+          </button>
+        </section>
+
         <!-- 分段：文字 + 细下划线 -->
         <div class="result-tabs">
           <div class="result-tabs__track" role="tablist" :aria-label="t('result.tabAnalysis')">
@@ -581,12 +664,14 @@ function jump(id: string) {
             </button>
             <button
               type="button"
-              class="result-tabs__btn"
+              class="result-tabs__btn result-tabs__btn--ai"
               :class="{ 'is-on': tab === 'chat' }"
               :aria-pressed="tab === 'chat'"
               @click="tab = 'chat'"
             >
-              {{ t('result.tabChat') }}
+              <span aria-hidden="true">✦</span>
+              <span>{{ t('result.tabChat') }}</span>
+              <span v-if="hasAiReading" class="ai-tab-dot" aria-hidden="true" />
             </button>
           </div>
           <span class="result-tabs__hint">{{ t('result.aiHint') }}</span>
@@ -636,7 +721,7 @@ function jump(id: string) {
             <div v-if="stemDist" class="mb-6">
               <p class="label mb-3">{{ t('result.stemZhi') }}</p>
               <ul class="space-y-3">
-                <li v-for="(r, i) in stemDist" :key="r.label" class="grid grid-cols-[2rem_1fr_4.75rem] items-center gap-3">
+                <li v-for="(r, i) in stemDist" :key="r.label" class="grid items-center gap-3" :class="locale === 'en' ? 'grid-cols-[4.5rem_1fr_4.75rem]' : 'grid-cols-[2.25rem_1fr_4.75rem]'">
                   <span class="font-serif text-[16px]" :style="{ color: distColor(r.label) }">{{ r.label }}</span>
                   <span class="bar-track">
                     <span
@@ -652,7 +737,7 @@ function jump(id: string) {
               <div>
                 <p class="label mb-3">{{ t('result.elements') }}</p>
                 <ul class="space-y-3">
-                  <li v-for="(r, i) in astroElements" :key="r.label" class="grid grid-cols-[2rem_1fr_4.75rem] items-center gap-3">
+                  <li v-for="(r, i) in astroElements" :key="r.label" class="grid items-center gap-3" :class="locale === 'en' ? 'grid-cols-[4.5rem_1fr_4.75rem]' : 'grid-cols-[2.25rem_1fr_4.75rem]'">
                     <span class="font-serif text-[16px]" :style="{ color: distColor(r.label) }">{{ r.label }}</span>
                     <span class="bar-track">
                       <span
@@ -667,7 +752,7 @@ function jump(id: string) {
               <div>
                 <p class="label mb-3">{{ t('result.modes') }}</p>
                 <ul class="space-y-3">
-                  <li v-for="(r, i) in astroModes ?? []" :key="r.label" class="grid grid-cols-[2rem_1fr_4.75rem] items-center gap-3">
+                  <li v-for="(r, i) in astroModes ?? []" :key="r.label" class="grid items-center gap-3" :class="locale === 'en' ? 'grid-cols-[4.75rem_1fr_4.75rem]' : 'grid-cols-[2.5rem_1fr_4.75rem]'">
                     <span class="font-serif text-[16px]" :style="{ color: distColor(r.label) }">{{ r.label }}</span>
                     <span class="bar-track">
                       <span
@@ -682,13 +767,18 @@ function jump(id: string) {
             </div>
           </section>
 
-          <!-- 长文 -->
+          <!-- 盘面依据原文（折叠收起，避免与 AI 解读混淆） -->
           <section v-if="textHtml" id="r-reading" class="scroll-mt-32">
-            <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
-              <h3 class="title-serif text-[22px]">{{ t('result.longTitle') }}</h3>
-              <span v-if="readingMeta" class="tabular text-[13px] text-muted">{{ readingMeta }}</span>
-            </div>
-            <div class="prose-read" v-html="textHtml" />
+            <details class="ref-notes">
+              <summary class="ref-notes__sum">
+                <div>
+                  <h3 class="title-serif text-[20px]">{{ t('result.longTitle') }}</h3>
+                  <p class="mt-0.5 text-[12px] text-muted">{{ t('result.longHint') }}</p>
+                </div>
+                <span v-if="readingMeta" class="tabular text-[13px] text-muted">{{ readingMeta }}</span>
+              </summary>
+              <div class="prose-read mt-4 border-t border-line pt-4" v-html="textHtml" />
+            </details>
           </section>
           <p v-else class="text-sm text-muted">{{ t('result.noText') }}</p>
 
@@ -706,7 +796,13 @@ function jump(id: string) {
         </div>
 
         <div v-show="tab === 'chat'" class="result-chat" :class="tab === 'chat' ? 'panel-visible' : ''">
-          <InterpretPanel :record-id="envelope.id" :system="envelope.system" :chart="envelope.chart" :text="envelope.text" />
+          <InterpretPanel
+            :record-id="envelope.id"
+            :system="envelope.system"
+            :chart="envelope.chart"
+            :text="envelope.text"
+            @has-reading="(v) => (hasAiReading = v)"
+          />
         </div>
       </div>
     </div>

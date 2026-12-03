@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MbtiChart } from '@/api/chartKinds'
+import { isEn } from '@/i18n/terms'
 
 defineProps<{ chart: MbtiChart }>()
 </script>
@@ -13,7 +14,7 @@ defineProps<{ chart: MbtiChart }>()
     </section>
 
     <section class="border-t border-line-strong pt-4">
-      <h3 class="form-label">四个维度</h3>
+      <h3 class="form-label">{{ isEn() ? 'Four Dimensions' : '四个维度' }}</h3>
       <div class="mt-3 space-y-3">
         <div v-for="d in chart.dimensions" :key="d.key">
           <div class="flex items-baseline justify-between text-xs">
@@ -28,20 +29,20 @@ defineProps<{ chart: MbtiChart }>()
             <div class="absolute inset-y-0 left-0 bg-ink/70" :style="{ width: `${d.left_pct}%` }" />
             <div class="absolute inset-y-0 left-1/2 w-px bg-line-strong" />
           </div>
-          <p class="mt-1 text-[13px] text-muted">倾向{{ d.dominant }}（{{ d.strength }}）</p>
+          <p class="mt-1 text-[13px] text-muted">{{ isEn() ? `Leans ${d.dominant} (${d.strength})` : `倾向${d.dominant}（${d.strength}）` }}</p>
         </div>
       </div>
     </section>
 
     <section class="grid gap-x-6 sm:grid-cols-2">
       <div class="border-t border-line-strong pt-3">
-        <h3 class="form-label mb-0">优势</h3>
+        <h3 class="form-label mb-0">{{ isEn() ? 'Strengths' : '优势' }}</h3>
         <ul class="mt-2 flex flex-wrap gap-1.5">
           <li v-for="s in chart.strengths" :key="s" class="chip chip--primary">{{ s }}</li>
         </ul>
       </div>
       <div class="border-t border-line-strong pt-3">
-        <h3 class="form-label mb-0">盲点</h3>
+        <h3 class="form-label mb-0">{{ isEn() ? 'Blind Spots' : '盲点' }}</h3>
         <ul class="mt-2 flex flex-wrap gap-1.5">
           <li v-for="s in chart.blind_spots" :key="s" class="chip chip--accent">{{ s }}</li>
         </ul>
@@ -49,7 +50,7 @@ defineProps<{ chart: MbtiChart }>()
     </section>
 
     <section class="border-t border-line-strong pt-3">
-      <h3 class="form-label mb-0">适配环境</h3>
+      <h3 class="form-label mb-0">{{ isEn() ? 'Best-Fit Environments' : '适配环境' }}</h3>
       <p class="mt-1.5 text-[13px] leading-[1.6] text-ink-2">{{ chart.fit }}</p>
     </section>
 

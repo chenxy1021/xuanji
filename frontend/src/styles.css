@@ -859,9 +859,18 @@ html[lang='en'] .as-hub-name { font-size: 15px; letter-spacing: 0.04em; }
 }
 @media (min-width: 1024px) {
   .result-grid {
-    grid-template-columns: 380px minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: 440px minmax(0, 1fr);
+    gap: 44px;
     align-items: start;
+  }
+  .result-grid.result-grid--expanded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-grid.result-grid--expanded .result-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
   }
   .result-side {
     position: sticky;
@@ -869,6 +878,12 @@ html[lang='en'] .as-hub-name { font-size: 15px; letter-spacing: 0.04em; }
     max-height: calc(100dvh - var(--tg-safe-top, 0px) - var(--header-h) - 48px);
     overflow-y: auto;
     padding-right: 8px;
+  }
+}
+@media (min-width: 1280px) {
+  .result-grid {
+    grid-template-columns: 490px minmax(0, 1fr);
+    gap: 48px;
   }
 }
 
@@ -950,7 +965,7 @@ html[lang='en'] .as-hub-name { font-size: 15px; letter-spacing: 0.04em; }
 }
 .fact-card {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  grid-template-columns: minmax(5.5rem, 8.25rem) minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 4px 14px;
   min-width: 0;
@@ -1498,4 +1513,87 @@ html[lang='en'] .as-hub-name { font-size: 15px; letter-spacing: 0.04em; }
   background: #e6c47e;
   color: #090b12;
   font-weight: 600;
+}
+
+/* 结果页 AI 解读醒目入口卡 & Tab 增强 */
+.ai-spotlight {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(158, 116, 40, 0.09) 0%, rgba(255, 254, 250, 0.88) 70%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 640px) {
+  .ai-spotlight {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+.ai-spotlight__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.ai-spotlight__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 16px;
+}
+:root[data-theme='dark'] .ai-spotlight {
+  border-color: rgba(230, 196, 126, 0.48);
+  background: linear-gradient(135deg, rgba(230, 196, 126, 0.14) 0%, rgba(14, 18, 30, 0.86) 68%);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(230, 196, 126, 0.06);
+}
+.result-tabs__btn--ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+.ai-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.ai-panel {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: 20px;
+}
+:root[data-theme='dark'] .ai-panel {
+  border-color: rgba(230, 196, 126, 0.36);
+}
+.ref-notes {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: 14px 18px;
+}
+.ref-notes__sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.ref-notes__sum::-webkit-details-marker {
+  display: none;
 }

@@ -9,6 +9,7 @@ import { loadLocalLlm } from '@/lib/llmConfig'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ recordId: string; system: string; chart: unknown; text: string }>()
+const emit = defineEmits<{ 'has-reading': [value: boolean] }>()
 
 const QUESTION_MAX = 500
 const auth = useAuthStore()
@@ -125,6 +126,12 @@ watch(
 watch([() => props.recordId, () => auth.isLoggedIn], restore, { immediate: true })
 
 const html = computed(() => marked.parse(output.value, { async: false }) as string)
+
+watch(
+  () => Boolean(output.value.trim()),
+  (v) => emit('has-reading', v),
+  { immediate: true },
+)
 
 function toggleTopic(id: string) {
   focus.value = focus.value.includes(id) ? focus.value.filter((x) => x !== id) : [...focus.value, id]

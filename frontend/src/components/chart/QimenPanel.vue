@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { QimenChart } from '@/api/chartKinds'
+import { isEn } from '@/i18n/terms'
 
 defineProps<{ chart: QimenChart }>()
 </script>
@@ -12,16 +13,16 @@ defineProps<{ chart: QimenChart }>()
         <p class="text-xs text-muted">{{ chart.solar_term }}</p>
       </div>
       <p class="mt-2 text-[13px] text-muted">
-        {{ chart.datetime }} 出生<span class="mx-1">·</span>{{ chart.lunar_date }}
-        <template v-if="chart.lifelong"> · 属{{ chart.lifelong.zodiac }}</template>
+        {{ chart.datetime }} {{ isEn() ? 'Birth' : '出生' }}<span class="mx-1">·</span>{{ chart.lunar_date }}
+        <template v-if="chart.lifelong"> · {{ isEn() ? `Zodiac ${chart.lifelong.zodiac}` : `属${chart.lifelong.zodiac}` }}</template>
       </p>
       <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
-        <div class="flex gap-1.5"><dt class="text-muted">值符</dt><dd>{{ chart.leaders.star }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-muted">值使</dt><dd>{{ chart.leaders.door }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-muted">旬首</dt><dd>{{ chart.xun.head }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-muted">空亡</dt><dd>{{ chart.xun.void_branches.join('、') || '—' }}</dd></div>
-        <div class="flex gap-1.5"><dt class="text-muted">马星</dt><dd>{{ chart.horse.branch }}（{{ chart.horse.palace }}宫）</dd></div>
-        <div class="flex gap-1.5"><dt class="text-muted">四柱</dt><dd class="tabular">{{ Object.values(chart.four_pillars).join(' ') }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-muted">{{ isEn() ? 'Chief Star' : '值符' }}</dt><dd>{{ chart.leaders.star }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-muted">{{ isEn() ? 'Chief Door' : '值使' }}</dt><dd>{{ chart.leaders.door }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-muted">{{ isEn() ? 'Xun Head' : '旬首' }}</dt><dd>{{ chart.xun.head }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-muted">{{ isEn() ? 'Void' : '空亡' }}</dt><dd>{{ chart.xun.void_branches.join(isEn() ? ', ' : '、') || '—' }}</dd></div>
+        <div class="flex gap-1.5"><dt class="text-muted">{{ isEn() ? 'Horse' : '马星' }}</dt><dd>{{ chart.horse.branch }}（{{ chart.horse.palace }}）</dd></div>
+        <div class="flex gap-1.5"><dt class="text-muted">{{ isEn() ? 'Pillars' : '四柱' }}</dt><dd class="tabular">{{ Object.values(chart.four_pillars).join(' ') }}</dd></div>
       </dl>
     </section>
 
